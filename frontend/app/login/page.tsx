@@ -35,8 +35,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-6" style={{ background: "var(--ink)" }}>
-      <div className="w-full max-w-sm">
+    <div className="welcome-shell" style={{ background: "var(--ink)" }}>
+      <section className="welcome-art" aria-label="SpendWise spending dashboard introduction">
+        <div className="wallet-scene" aria-hidden="true">
+          <div className="wallet-receipt"><i /><i /><i /></div>
+          <div className="wallet-card" /><div className="wallet-body"><b>₹</b><i /></div>
+          <span className="coin coin-one">₹</span><span className="coin coin-two">₹</span>
+        </div>
+        <h2>Your spending,<br />in focus.</h2>
+        <p>Explore your transactions, track savings goals and see how a change today could play out.</p>
+      </section>
+      <div className="welcome-form w-full max-w-sm">
         <div className="mb-10 flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded" style={{ background: "var(--verdigris)" }}>
             <span className="font-mono-num text-sm font-semibold text-black">₹</span>

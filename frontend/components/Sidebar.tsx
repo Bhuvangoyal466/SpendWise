@@ -25,7 +25,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="flex h-screen w-60 shrink-0 flex-col border-r px-5 py-6"
+      className="spend-nav flex h-screen w-60 shrink-0 flex-col border-r px-5 py-6"
       style={{ borderColor: "var(--border)", background: "var(--surface)" }}
     >
       <div className="mb-8 flex items-center gap-2 px-1">
@@ -44,6 +44,7 @@ export default function Sidebar() {
           return (
             <Link
               key={item.href}
+              aria-current={active ? "page" : undefined}
               href={item.href}
               className="group flex items-center gap-3 rounded px-3 py-2.5 text-sm transition-colors"
               style={{
@@ -55,7 +56,7 @@ export default function Sidebar() {
                 className="font-mono-num text-[10px]"
                 style={{ color: active ? "var(--amber)" : "var(--text-faint)" }}
               >
-                {item.mark}
+                {({ "01": "▦", "02": "±", "03": "↶", "04": "◎", "05": "✦", "06": "✳", "07": "⇄" } as Record<string,string>)[item.mark]}
               </span>
               <span>{item.label}</span>
             </Link>
