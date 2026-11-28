@@ -8,6 +8,22 @@ from datetime import date
 from typing import Dict, Any, Optional
 
 
+from app.analytics.core import monthly_trend
+from app.ml.forecast import forecast_spending
+
+
+def savings_basis(df):
+    months = monthly_trend(df)
+    if not months:
+        return 0.0, None
+    actual = sum(m["net"] for m in months) / len(months)
+    forecast = forecast_spending(df, horizon_months=1)
+    if not forecast["points"]:
+        return actual, None
+    income = sum(m["income"] for m in months) / len(months)
+    return actual, round(income - forecast["points"][0]["value"], 2)
+
+
 def evaluate_goal(target_amount: float, current_saved: float, target_date: date,
                    today: date, actual_avg_monthly_savings: float,
                    forecasted_monthly_savings: Optional[float] = None) -> Dict[str, Any]:
@@ -21,7 +37,9 @@ def evaluate_goal(target_amount: float, current_saved: float, target_date: date,
     basis_savings = forecasted_monthly_savings if forecasted_monthly_savings is not None else actual_avg_monthly_savings
     basis_label = "forecast" if forecasted_monthly_savings is not None else "historical_average"
 
-    if days_left <= 0:
+    if remaining == 0:
+        feasible, note = True, "Goal already reached."
+    elif days_left <= 0:
         feasible = current_saved >= target_amount
         note = "Target date has passed." if not feasible else "Goal already reached."
     elif basis_savings <= 0:

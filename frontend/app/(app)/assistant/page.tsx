@@ -23,6 +23,8 @@ export default function AssistantPage() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const lastTopic = useRef<string | undefined>(undefined);
+  const pending = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,16 +32,19 @@ export default function AssistantPage() {
   }, [messages]);
 
   async function send(question: string) {
-    if (!question.trim()) return;
+    if (!question.trim() || pending.current) return;
+    pending.current = true;
     setMessages((m) => [...m, { role: "user", text: question }]);
     setInput("");
     setLoading(true);
     try {
-      const res = await askAssistant(question);
+      const res = await askAssistant(question, lastTopic.current);
+      if (!/^(?:and |what about )?(?:this|last) month[?!. ]*$/i.test(question.trim())) lastTopic.current = question;
       setMessages((m) => [...m, { role: "assistant", text: res.answer, intent: res.intent }]);
     } catch {
       setMessages((m) => [...m, { role: "assistant", text: "Something went wrong answering that — try rephrasing." }]);
     } finally {
+      pending.current = false;
       setLoading(false);
     }
   }
@@ -102,6 +107,7 @@ export default function AssistantPage() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            maxLength={1000}
             placeholder="Ask about your spending…"
             className="flex-1 bg-transparent px-2 py-2 text-sm outline-none"
             style={{ color: "var(--text-primary)" }}
