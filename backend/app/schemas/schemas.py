@@ -231,7 +231,8 @@ class InsightOut(BaseModel):
 # ---------- AI Assistant ----------
 
 class AssistantQuery(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=1000)
+    previous_question: Optional[str] = Field(default=None, max_length=1000)
 
 
 class AssistantResponse(BaseModel):

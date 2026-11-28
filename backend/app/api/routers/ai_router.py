@@ -11,7 +11,7 @@ from app.analytics.core import transactions_to_df
 from app.behavioral import scoring as behavioral
 from app.ml import anomaly as anomaly_ml
 from app.subscriptions import detector as subs
-from app.goals.service import evaluate_goal
+from app.goals.service import evaluate_goal, savings_basis
 from app.ai.insight_engine import generate_insights
 from app.ai.assistant import handle_question
 from app.utils.json_safe import to_jsonable
@@ -37,8 +37,9 @@ def generate_user_insights(db: Session = Depends(get_db), user: User = Depends(g
     recurring = subs.detect_recurring(df)
 
     goals = db.query(Goal).filter(Goal.user_id == user.id).all()
+    basis = savings_basis(df) if goals else (0.0, None)
     goal_evals = [
-        {"name": g.name, **evaluate_goal(g.target_amount, g.current_saved, g.target_date, date.today(), 0)}
+        {"name": g.name, **evaluate_goal(g.target_amount, g.current_saved, g.target_date, date.today(), *basis)}
         for g in goals
     ]
 
@@ -80,10 +81,11 @@ def ask_assistant(payload: AssistantQuery, db: Session = Depends(get_db), user: 
     df = transactions_to_df(transactions)
 
     goals = db.query(Goal).filter(Goal.user_id == user.id).all()
+    basis = savings_basis(df) if goals else (0.0, None)
     goal_data = [
-        {"name": g.name, **evaluate_goal(g.target_amount, g.current_saved, g.target_date, date.today(), 0)}
+        {"name": g.name, **evaluate_goal(g.target_amount, g.current_saved, g.target_date, date.today(), *basis)}
         for g in goals
     ]
 
-    result = handle_question(payload.question, df, goal_data)
+    result = handle_question(payload.question, df, goal_data, payload.previous_question)
     return AssistantResponse(**result)

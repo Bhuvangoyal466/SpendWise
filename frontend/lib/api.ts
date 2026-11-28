@@ -268,7 +268,7 @@ export interface AssistantResponse {
   data_used: Record<string, any>;
 }
 
-export const askAssistant = (question: string) =>
-  request<AssistantResponse>("/api/assistant/ask", { method: "POST", body: JSON.stringify({ question }) });
+export const askAssistant = (question: string, previousQuestion?: string) =>
+  request<AssistantResponse>("/api/assistant/ask", { method: "POST", body: JSON.stringify({ question, previous_question: previousQuestion }) });
 
 export { ApiError };
