@@ -1,3 +1,5 @@
+const motifs: Record<string, string> = { "01": "₹", "02": "±", "03": "↶", "04": "◎", "05": "✦", "06": "✳", "07": "⇄" };
+
 export function SectionHeader({
   mark,
   title,
@@ -8,11 +10,9 @@ export function SectionHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-6">
+    <div className={motifs[mark] ? "feature-heading mb-6" : "mb-4"}>
+      {motifs[mark] && <span aria-hidden="true" className="feature-stamp">{motifs[mark]}</span>}
       <div className="flex items-baseline gap-2">
-        <span className="font-mono-num text-xs" style={{ color: "var(--text-faint)" }}>
-          {mark}
-        </span>
         <h2 className="font-display text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
           {title}
         </h2>
@@ -42,7 +42,7 @@ export function StatCard({
   const deltaColor =
     tone === "positive" ? "var(--verdigris)" : tone === "negative" ? "var(--clay)" : "var(--text-muted)";
   return (
-    <div className="card px-5 py-4">
+    <div className="card metric-card px-5 py-4">
       <div className="text-xs" style={{ color: "var(--text-muted)" }}>
         {label}
       </div>

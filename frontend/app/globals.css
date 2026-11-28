@@ -142,3 +142,34 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
   border: 2px solid var(--ink);
 }
+
+:root { --ink:#101b1a; --surface:#192725; --surface-raised:#223430; --border:#364943; --border-soft:#2b3b36; --text-muted:#b3c4bb; --text-faint:#95a99e; --verdigris:#8ee4bb; }
+.card,.card-raised { border-radius:16px; }
+.metric-card { background:linear-gradient(120deg,#21382e,var(--surface)); border-top:2px solid #78ab91; }
+.feature-heading { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(105deg,#244338,#1a302b); border:1px solid var(--border); border-radius:20px; padding:22px 98px 22px 24px; min-width:0; flex:1; }
+.feature-heading h2 {font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;}
+.feature-stamp,.coin {display:grid;place-items:center;border:3px solid #132a22;outline:2px solid #c8e3bc;background:#ffcd74;color:#19372a;border-radius:50%;font-family:var(--font-display);font-weight:700;}
+.feature-stamp {position:absolute;right:22px;top:50%;transform:translateY(-50%) rotate(-12deg);width:54px;height:54px;font-size:32px;box-shadow:4px 5px #10251e;}
+.welcome-shell { min-height:100svh; display:grid;grid-template-columns:minmax(0,520px) minmax(0,380px);justify-content:center;align-items:center;gap:clamp(32px,6vw,96px);padding:40px 6%; }
+.welcome-art { border-radius:32px;padding:clamp(24px,4vw,60px);background:radial-gradient(circle at 75% 20%,#c0e4b3,transparent 54%),#a1cdb0;color:#153529; }
+.welcome-art h2 {font-size:clamp(2.25rem,5vw,4.5rem);font-weight:700;letter-spacing:-.06em;line-height:.98;margin:24px 0 16px;}
+.welcome-art p {max-width:32ch;line-height:1.55;}
+.wallet-scene {position:relative;width:240px;height:194px;margin:auto;transform:rotate(-7deg);}
+.wallet-body,.wallet-card,.wallet-receipt {position:absolute;border:3px solid #20392e;box-shadow:4px 5px #254534;}
+.wallet-body {bottom:16px;left:18px;width:175px;height:98px;background:#256c51;border-radius:16px;color:#e2f6bf;padding:15px 20px;font-size:38px;}
+.wallet-body i {position:absolute;right:-5px;top:30px;width:42px;height:25px;background:#b5d981;border:3px solid #20392e;border-radius:8px;}
+.wallet-card {left:72px;top:46px;background:#ffc879;width:105px;height:88px;border-radius:9px;transform:rotate(15deg);}
+.wallet-receipt {left:32px;top:14px;width:83px;height:110px;background:#fff0cb;transform:rotate(-12deg);padding:12px;}
+.wallet-receipt i {display:block;border-top:3px dashed #799383;margin:9px 0;}
+.coin {position:absolute;width:39px;height:39px;font-size:21px;box-shadow:2px 3px #35513c;}
+.coin-one {right:4px;top:26px;}.coin-two {right:16px;bottom:0;}
+.spend-nav a[aria-current=page] {box-shadow:inset 3px 0 var(--verdigris);}
+@media(max-width:767px){
+.welcome-shell {grid-template-columns:minmax(0,400px);gap:24px;padding:20px;}
+.welcome-art {padding:20px;display:flow-root;}.welcome-art h2 {margin:0 0 8px;}.welcome-art p {font-size:.8rem;}
+.wallet-scene {float:right;zoom:.43;margin:12px 0;}
+.app-shell {flex-direction:column;}.spend-nav {width:100%;height:auto;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+.spend-nav>div {display:none;}.spend-nav nav {flex-direction:row;overflow-x:auto;}.spend-nav a,.spend-nav button {white-space:nowrap;}
+.app-shell main .grid {grid-template-columns:minmax(0,1fr);}.app-shell main .col-span-4 {grid-column:auto;}
+.feature-heading {padding:16px 48px 16px 16px;}.feature-stamp {right:8px;width:30px;height:30px;font-size:16px;}
+}

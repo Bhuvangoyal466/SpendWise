@@ -28,10 +28,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen" style={{ background: "var(--ink)" }}>
+    <div className="app-shell flex h-screen" style={{ background: "var(--ink)" }}>
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-10 py-10">{children}</div>
+      <main className="min-w-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl px-4 py-6 md:px-10 md:py-10">{children}</div>
       </main>
     </div>
   );
