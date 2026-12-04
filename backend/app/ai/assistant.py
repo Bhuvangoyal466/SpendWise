@@ -1,4 +1,5 @@
 """Route chat questions to SpendWise calculations using the signed-in user's data."""
+import calendar
 import re
 from datetime import date
 
@@ -26,6 +27,19 @@ ALIASES = {
     "subscription": "Subscriptions",
     "subscriptions": "Subscriptions",
 }
+
+
+MONTH_NUMBERS = {
+    name.lower(): number
+    for number in range(1, 13)
+    for name in (calendar.month_name[number], calendar.month_abbr[number])
+}
+MONTH_NUMBERS["sept"] = 9
+MONTH_NAMES = "|".join(sorted(MONTH_NUMBERS, key=len, reverse=True))
+MONTH_EXPRESSION = re.compile(
+    rf"\b(?:(?P<relative>this|last) month|(?P<name>{MONTH_NAMES})\b\.?"
+    rf"(?:[ ,]+(?P<year>\d{{4}})\b)?)", re.I
+)
 
 
 def mentions(question, name):
@@ -73,8 +87,10 @@ def response(intent, answer, data=None):
 
 def handle_question(question, df, goals, previous_question=None, today=None):
     q = question.strip()
-    if previous_question and re.fullmatch(r"(?:and |what about )?(?:this|last) month[?!. ]*", q, re.I):
-        q = re.sub(r"\b(?:this|last) month\b", "", previous_question, flags=re.I) + " " + q
+    if previous_question and re.fullmatch(
+        rf"(?:and |what about )?(?:in )?{MONTH_EXPRESSION.pattern}[?!. ]*", q, re.I
+    ):
+        q = MONTH_EXPRESSION.sub("", previous_question) + " " + q
     category = category_for(q, df)
     intent = classify_intent(q, category)
     matching_goals = [g for g in goals if mentions(q, g["name"])]
@@ -129,16 +145,21 @@ def handle_question(question, df, goals, previous_question=None, today=None):
         a, b = months[-2:]
         return response(intent, f"Net savings went from {money(a['net'])} in {a['month']} to {money(b['net'])} in {b['month']}.", {"monthly_trend": months})
 
-    period = re.search(r"\b(this|last) month\b", q, re.I)
+    period = MONTH_EXPRESSION.search(q)
     if period:
-        month = pd.Period(today or date.today(), freq="M") - int(period[1].lower() == "last")
+        current = pd.Period(today or date.today(), freq="M")
+        if period["relative"]:
+            month = current - int(period["relative"].lower() == "last")
+        else:
+            year = int(period["year"]) if period["year"] else current.year
+            month = pd.Period(year=year, month=MONTH_NUMBERS[period["name"].lower()], freq="M")
         df = df[df["date"].dt.to_period("M") == month]
         label = str(month)
     else:
         end = df["date"].max()
         df = df[df["date"] >= end - pd.Timedelta(days=90)]
         label = f"{(end - pd.Timedelta(days=90)).date()} to {end.date()}"
-    if intent == "expenses" and not category and re.search(r"\b(?:on|for|at)\s+\w+", q, re.I):
+    if intent == "expenses" and not category and re.search(r"\b(?:on|for|at)\s+\w+", MONTH_EXPRESSION.sub("", q), re.I):
         return response(intent, "Which spending category do you mean? Try the category name shown in Transactions.")
     if intent == "top_category":
         top = analytics.top_categories(df)
