@@ -10,6 +10,8 @@ interface Message {
   intent?: string;
 }
 
+const MONTH_FOLLOW_UP = /^(?:and |what about )?(?:in )?(?:(?:this|last) month|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?(?:[ ,]+\d{4})?)[?!. ]*$/i;
+
 const SUGGESTIONS = [
   "How much did I spend on Dining?",
   "Why did my spending increase?",
@@ -39,7 +41,7 @@ export default function AssistantPage() {
     setLoading(true);
     try {
       const res = await askAssistant(question, lastTopic.current);
-      if (!/^(?:and |what about )?(?:this|last) month[?!. ]*$/i.test(question.trim())) lastTopic.current = question;
+      if (!MONTH_FOLLOW_UP.test(question.trim())) lastTopic.current = question;
       setMessages((m) => [...m, { role: "assistant", text: res.answer, intent: res.intent }]);
     } catch {
       setMessages((m) => [...m, { role: "assistant", text: "Something went wrong answering that — try rephrasing." }]);
