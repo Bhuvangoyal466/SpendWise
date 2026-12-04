@@ -39,7 +39,9 @@ export default function AssistantPage() {
     setLoading(true);
     try {
       const res = await askAssistant(question, lastTopic.current);
-      if (!/^(?:and |what about )?(?:this|last) month[?!. ]*$/i.test(question.trim())) lastTopic.current = question;
+      if (res.intent !== "clarify" && res.intent !== "unknown") {
+        lastTopic.current = res.data_used.resolved_question ?? question;
+      }
       setMessages((m) => [...m, { role: "assistant", text: res.answer, intent: res.intent }]);
     } catch {
       setMessages((m) => [...m, { role: "assistant", text: "Something went wrong answering that — try rephrasing." }]);
